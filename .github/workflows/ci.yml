@@ -114,6 +114,41 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Trivy image scan (JSON report)
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: ci-cd-uebung:${{ steps.vars.outputs.short_sha }}
+          format: json
+          output: trivy-image-report.json
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Grype image scan (JSON report)
+        uses: anchore/scan-action@v7.4.3
+        with:
+          image: ci-cd-uebung:${{ steps.vars.outputs.short_sha }}
+          output-format: json
+          output-file: grype-image-report.json
+          severity-cutoff: high
+          fail-build: false
+
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-image-report
+          path: trivy-image-report.json
+          if-no-files-found: warn
+
+      - name: Upload Grype report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: grype-image-report
+          path: grype-image-report.json
+          if-no-files-found: warn
+
       - name: Save image as tar
         run: docker save -o image-${{ steps.vars.outputs.short_sha }}.tar ci-cd-uebung:${{ steps.vars.outputs.short_sha }}
 
