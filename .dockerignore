@@ -8,3 +8,4 @@ docs/
 *.md
 .github/
 images/
+tmp/
