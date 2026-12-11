@@ -91,7 +91,7 @@ jobs:
 
   docker:
     name: Build Docker image
-    needs: build-and-test
+    needs: [build-and-test, sonar]
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
